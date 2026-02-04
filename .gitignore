@@ -1,0 +1,25 @@
+backend/__pycache__
+backend/venv
+# --- Frontend (Next.js) ---
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/build/
+frontend/.env.local
+frontend/.env.production
+
+# --- Backend (FastAPI / Python) ---
+backend/__pycache__/
+backend/*.py[cod]
+backend/.venv/
+backend/venv/
+backend/.env
+
+# --- Root & General ---
+.DS_Store
+.env
+*.log
+backend/users.db-wal
+backend/users.db-shm
+backend/users.db
+venv/

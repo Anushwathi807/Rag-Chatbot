@@ -1,0 +1,222 @@
+[
+  {
+    "question": "What is NeuroStack TaskFlow?",
+    "answer": "NeuroStack TaskFlow is an AI-powered project management tool designed to help teams automate repetitive workflows and track progress in real-time."
+  },
+  {
+    "question": "Does TaskFlow offer a free plan?",
+    "answer": "Yes, TaskFlow offers a 'Starter' plan which is free forever for up to 3 users."
+  },
+  {
+    "question": "How much does the Pro plan cost?",
+    "answer": "The Pro plan costs $19/month per user and includes unlimited automations and advanced analytics."
+  },
+  {
+    "question": "Can I integrate TaskFlow with Slack?",
+    "answer": "Yes, TaskFlow has a native integration with Slack. You can receive task updates and command the bot directly from Slack channels."
+  },
+  {
+    "question": "How do I reset my password?",
+    "answer": "To reset your password, go to Settings > Security > Password and click on 'Reset Password'. A link will be sent to your registered email."
+  },
+  {
+    "question": "Is my data encrypted?",
+    "answer": "Yes, all data in TaskFlow is encrypted at rest using AES-256 and in transit using TLS 1.3."
+  },
+  {
+    "question": "What is the maximum file size for uploads?",
+    "answer": "The maximum file size for uploads is 50MB on the Free plan and 500MB on the Pro plan."
+  },
+  {
+    "question": "Does TaskFlow support dark mode?",
+    "answer": "Yes, you can toggle Dark Mode by clicking on your profile avatar and selecting 'Theme > Dark'."
+  },
+  {
+    "question": "Can I export my data?",
+    "answer": "Yes, Admins can export workspace data as CSV or JSON files from the Data Management settings."
+  },
+  {
+    "question": "How do I contact support?",
+    "answer": "You can contact support via the 'Help' widget in the dashboard or by emailing support@neurostack.com."
+  },
+  {
+    "question": "Does TaskFlow work offline?",
+    "answer": "TaskFlow has a limited offline mode. You can view cached tasks, but changes will only sync once you are back online."
+  },
+  {
+    "question": "What is the 'Smart Sort' feature?",
+    "answer": "Smart Sort uses AI to automatically prioritize your task list based on deadlines and project importance."
+  },
+  {
+    "question": "Can I invite guests to my workspace?",
+    "answer": "Yes, the Pro plan allows you to invite up to 5 guests per workspace for free."
+  },
+  {
+    "question": "Is there a mobile app?",
+    "answer": "Yes, the NeuroStack TaskFlow mobile app is available for both iOS and Android."
+  },
+  {
+    "question": "How do I delete my account?",
+    "answer": "To delete your account, please contact support@neurostack.com. This action is irreversible."
+  },
+  {
+    "question": "What languages does TaskFlow support?",
+    "answer": "Currently, TaskFlow supports English, Spanish, French, and German."
+  },
+  {
+    "question": "Can I use TaskFlow for personal use?",
+    "answer": "Absolutely! The Free plan is perfect for individual freelancers and personal task management."
+  },
+  {
+    "question": "What happens if I miss a payment?",
+    "answer": "If a payment fails, we will retry 3 times over 7 days. After that, your account will be downgraded to the Free plan."
+  },
+  {
+    "question": "Does TaskFlow support 2FA?",
+    "answer": "Yes, Two-Factor Authentication (2FA) is available for all users under Account Settings."
+  },
+  {
+    "question": "How do I change my workspace URL?",
+    "answer": "Workspace URLs are fixed upon creation. You must create a new workspace to get a different URL."
+  },
+  {
+    "question": "What is the Enterprise plan?",
+    "answer": "The Enterprise plan offers custom pricing, dedicated support, SSO (Single Sign-On), and unlimited storage. Contact sales for a quote."
+  },
+  {
+    "question": "Can I create custom fields for tasks?",
+    "answer": "Yes, Pro and Enterprise users can add custom fields such as dropdowns, checkboxes, and dates to any task."
+  },
+  {
+    "question": "How do I add a new member to my team?",
+    "answer": "Go to Workspace Settings > Members and click 'Invite Member'. Enter their email address to send an invitation."
+  },
+  {
+    "question": "Does TaskFlow integrate with Google Calendar?",
+    "answer": "Yes, you can sync your TaskFlow deadlines with Google Calendar via the Integrations menu."
+  },
+  {
+    "question": "What is the refund policy?",
+    "answer": "We offer a 14-day money-back guarantee for all new Pro plan subscriptions."
+  },
+  {
+    "question": "Can I track time spent on tasks?",
+    "answer": "Yes, TaskFlow has a built-in time tracker. Click the 'Start Timer' button on any task card to begin tracking."
+  },
+  {
+    "question": "Is there an API available for developers?",
+    "answer": "Yes, our REST API is available for Pro and Enterprise users. Documentation can be found at developer.neurostack.com."
+  },
+  {
+    "question": "How do I archive a project?",
+    "answer": "Open the project settings and select 'Archive Project'. Archived projects are read-only but can be restored later."
+  },
+  {
+    "question": "What browsers are supported?",
+    "answer": "TaskFlow is optimized for the latest versions of Chrome, Firefox, Safari, and Edge."
+  },
+  {
+    "question": "Can I assign a task to multiple people?",
+    "answer": "Yes, multiple assignees are supported on the Pro plan. On the Free plan, tasks are limited to one assignee."
+  },
+  {
+    "question": "How do I change the workspace name?",
+    "answer": "Admins can change the workspace name from Workspace Settings > General > Workspace Name."
+  },
+  {
+    "question": "Does TaskFlow support Kanban boards?",
+    "answer": "Yes, you can view projects as Lists, Kanban Boards, Gantt Charts, or Calendars."
+  },
+  {
+    "question": "What is 'Focus Mode'?",
+    "answer": "Focus Mode hides all sidebar menus and notifications, allowing you to concentrate on a single task."
+  },
+  {
+    "question": "Can I upload a profile picture?",
+    "answer": "Yes, go to My Profile > Edit Profile and upload a JPG or PNG image under 5MB."
+  },
+  {
+    "question": "How do I enable desktop notifications?",
+    "answer": "Go to Settings > Notifications and toggle 'Desktop Notifications' to ON. You may need to grant browser permission."
+  },
+  {
+    "question": "Is there a limit to the number of projects?",
+    "answer": "The Free plan is limited to 5 active projects. The Pro and Enterprise plans allow unlimited projects."
+  },
+  {
+    "question": "Can I duplicate a task?",
+    "answer": "Yes, right-click on any task and select 'Duplicate' to create a copy with the same details."
+  },
+  {
+    "question": "What is the 'Daily Digest' email?",
+    "answer": "The Daily Digest is an email sent every morning summarizing your overdue tasks and upcoming deadlines."
+  },
+  {
+    "question": "How do I report a bug?",
+    "answer": "You can report bugs using the 'Report Issue' button in the Help menu or by emailing bugs@neurostack.com."
+  },
+  {
+    "question": "Can I use keyboard shortcuts?",
+    "answer": "Yes, press '?' anywhere in the app to view the full list of keyboard shortcuts."
+  },
+  {
+    "question": "How secure are the payment transactions?",
+    "answer": "All payments are processed securely via Stripe. We do not store your credit card details on our servers."
+  },
+  {
+    "question": "Can I restore a deleted task?",
+    "answer": "Deleted tasks are moved to the Trash and can be restored within 30 days. After that, they are permanently deleted."
+  },
+  {
+    "question": "Does TaskFlow support subtasks?",
+    "answer": "Yes, you can break down any task into an unlimited number of subtasks."
+  },
+  {
+    "question": "How do I verify my email address?",
+    "answer": "After signing up, check your inbox for a verification link. If you didn't receive it, click 'Resend Verification' in your profile."
+  },
+  {
+    "question": "Can I filter tasks by tag?",
+    "answer": "Yes, click the 'Filter' button at the top of your project view and select the tags you want to see."
+  },
+  {
+    "question": "Is there a limit on attachment storage?",
+    "answer": "Free users get 1GB of total storage. Pro users get 100GB, and Enterprise users get unlimited storage."
+  },
+  {
+    "question": "Can I collaborate with comments?",
+    "answer": "Yes, every task has a comment section where you can mention teammates using the @ symbol."
+  },
+  {
+    "question": "How do I upgrade my plan?",
+    "answer": "Go to Settings > Billing and click 'Upgrade'. You can choose between monthly or annual billing."
+  },
+  {
+    "question": "Does TaskFlow support Markdown?",
+    "answer": "Yes, task descriptions and comments support standard Markdown formatting for bold, italics, and lists."
+  },
+  {
+    "question": "What is 'Task Dependency'?",
+    "answer": "Task Dependency allows you to link tasks so that one cannot be started until another is finished. This is a Pro feature."
+  },
+  {
+    "question": "Can I customize the dashboard?",
+    "answer": "Yes, you can add, remove, and resize widgets on your dashboard to show the metrics most important to you."
+  },
+  {
+    "question": "How do I log out?",
+    "answer": "Click your profile avatar in the bottom-left corner and select 'Log Out'."
+  },
+  {
+    "question": "Can I import data from Trello?",
+    "answer": "Yes, utilize the 'Import' tool in Settings to transfer your boards and cards from Trello into TaskFlow."
+  },
+  {
+    "question": "Where are your servers located?",
+    "answer": "Our servers are hosted in AWS data centers located in North Virginia (US-East-1)."
+  },
+  {
+    "question": "What is the 'Audit Log'?",
+    "answer": "The Audit Log tracks all major actions taken in the workspace (e.g., deletions, role changes) for security compliance. Available on Enterprise."
+  }
+]
