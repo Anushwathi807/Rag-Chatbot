@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { Send, Bot, LogOut, FileText, Activity, Sparkles, History, Plus, MessageSquare, ChevronLeft, ChevronRight } from "lucide-react";
+import { Send, Bot, LogOut, FileText, Activity, Sparkles, History, Plus, MessageSquare, ChevronLeft, ChevronRight, Paperclip, X, FileUp, Search } from "lucide-react";
 
 interface Message {
   role: "user" | "bot";
@@ -26,6 +26,13 @@ export default function ChatPage() {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Document upload state
+  const [documentMode, setDocumentMode] = useState(false);
+  const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
+  const [uploadLoading, setUploadLoading] = useState(false);
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -88,6 +95,79 @@ export default function ChatPage() {
     router.push("/");
   };
 
+  // Document upload handlers
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPendingFile(file);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
+  const handleAnalyze = async () => {
+    if (!pendingFile) return;
+
+    const token = localStorage.getItem("token");
+    if (!token) return;
+
+    setUploadLoading(true);
+
+    try {
+      const formData = new FormData();
+      formData.append("file", pendingFile);
+
+      const res = await fetch(`http://127.0.0.1:8000/upload?token=${token}`, {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        setUploadedFileName(data.filename);
+        setDocumentMode(true);
+        setPendingFile(null);
+        setMessages([{
+          role: "bot",
+          content: `✅ Document "${data.filename}" has been analyzed successfully!\n\n📊 Extracted ${data.text_length} characters of text.\n\nYou can now ask me any questions about this document.`
+        }]);
+        setConversationId(null);
+      } else {
+        alert(data.detail || "Failed to analyze document");
+      }
+    } catch (err) {
+      console.error("Upload error:", err);
+      alert("Failed to analyze document");
+    } finally {
+      setUploadLoading(false);
+    }
+  };
+
+  const cancelPendingFile = () => {
+    setPendingFile(null);
+  };
+
+  const clearDocument = async () => {
+    const token = localStorage.getItem("token");
+    if (!token) return;
+
+    try {
+      await fetch("http://127.0.0.1:8000/clear-document", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token }),
+      });
+
+      setDocumentMode(false);
+      setUploadedFileName(null);
+      setMessages([]);
+      setConversationId(null);
+    } catch (err) {
+      console.error("Failed to clear document:", err);
+    }
+  };
+
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!query.trim()) return;
@@ -100,7 +180,10 @@ export default function ChatPage() {
     try {
       const token = localStorage.getItem("token");
 
-      const res = await fetch("http://127.0.0.1:8000/chat", {
+      // Use different endpoint based on document mode
+      const endpoint = documentMode ? "http://127.0.0.1:8000/chat-with-document" : "http://127.0.0.1:8000/chat";
+
+      const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -333,24 +416,104 @@ export default function ChatPage() {
         {/* Input Area */}
         <footer className="relative z-10 p-4">
           <div className="mx-auto max-w-3xl">
+            {/* Pending File - Ready to Analyze */}
+            {pendingFile && !documentMode && (
+              <div className="mb-3 flex items-center justify-between rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-500/20 px-4 py-3 border border-amber-500/30">
+                <div className="flex items-center gap-3">
+                  <FileText size={20} className="text-amber-400" />
+                  <div>
+                    <span className="text-sm text-amber-300">
+                      Selected: <span className="font-medium text-white">{pendingFile.name}</span>
+                    </span>
+                    <p className="text-xs text-white/50">Click Analyze to process this document</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={cancelPendingFile}
+                    className="flex items-center gap-1 text-xs text-white/60 hover:text-white transition px-2 py-1"
+                  >
+                    <X size={14} />
+                    Cancel
+                  </button>
+                  <button
+                    onClick={handleAnalyze}
+                    disabled={uploadLoading}
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 text-white text-sm font-medium hover:opacity-90 transition disabled:opacity-50"
+                  >
+                    {uploadLoading ? (
+                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    ) : (
+                      <Search size={16} />
+                    )}
+                    Analyze
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Document Mode Indicator */}
+            {documentMode && uploadedFileName && (
+              <div className="mb-3 flex items-center justify-between rounded-xl bg-gradient-to-r from-emerald-500/20 to-teal-500/20 px-4 py-2.5 border border-emerald-500/30">
+                <div className="flex items-center gap-2">
+                  <FileUp size={16} className="text-emerald-400" />
+                  <span className="text-sm text-emerald-300">
+                    Querying: <span className="font-medium text-white">{uploadedFileName}</span>
+                  </span>
+                </div>
+                <button
+                  onClick={clearDocument}
+                  className="flex items-center gap-1 text-xs text-white/60 hover:text-white transition"
+                >
+                  <X size={14} />
+                  Clear
+                </button>
+              </div>
+            )}
+
             <form onSubmit={handleSend} className="glass-card p-2 flex items-center gap-2 rounded-2xl">
+              {/* Hidden file input */}
+              <input
+                type="file"
+                ref={fileInputRef}
+                onChange={handleFileSelect}
+                accept=".pdf,.txt,.text,.md"
+                className="hidden"
+              />
+
+              {/* Upload button */}
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={uploadLoading || documentMode}
+                className="rounded-xl p-3.5 text-white/60 hover:text-white hover:bg-white/10 transition disabled:opacity-50"
+                title={documentMode ? "Clear current document first" : "Upload PDF or text file"}
+              >
+                <Paperclip size={18} />
+              </button>
+
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Type your message..."
-                className="glass-input flex-1 rounded-xl px-5 py-3.5 text-sm text-white bg-transparent border-none focus:ring-0 focus:shadow-none"
+                placeholder={documentMode ? `Ask about ${uploadedFileName}...` : pendingFile ? "Analyze the document first..." : "Type your message..."}
+                disabled={!!pendingFile && !documentMode}
+                className="glass-input flex-1 rounded-xl px-5 py-3.5 text-sm text-white bg-transparent border-none focus:ring-0 focus:shadow-none disabled:opacity-50"
               />
               <button
                 type="submit"
-                disabled={loading || !query.trim()}
+                disabled={loading || !query.trim() || (!!pendingFile && !documentMode)}
                 className="glow-button rounded-xl p-3.5 text-white transition disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Send size={18} />
               </button>
             </form>
             <div className="mt-3 text-center text-xs text-white/40">
-              AI can make mistakes. Check the verified sources for accuracy.
+              {documentMode
+                ? "Answers are based on your uploaded document."
+                : pendingFile
+                  ? "Click 'Analyze' to process your document before asking questions."
+                  : "Upload a PDF or text file to ask questions about it."}
             </div>
           </div>
         </footer>

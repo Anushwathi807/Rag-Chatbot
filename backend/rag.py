@@ -2,9 +2,12 @@ import json
 import os
 import re
 import random
+import io
+import tempfile
 from langchain_community.vectorstores import FAISS
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_core.documents import Document
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 # 1. Setup Constants
 DB_FAISS_PATH = 'vectorstore/db_faiss'
@@ -181,3 +184,173 @@ def get_answer(query: str):
 # This allows us to run 'python rag.py' to build the DB immediately
 if __name__ == "__main__":
     create_vector_db()
+
+
+# ===== NEW: Document Upload Functions =====
+
+def extract_text_from_pdf(file_content: bytes) -> str:
+    """Extract text from PDF file bytes."""
+    try:
+        import PyPDF2
+        pdf_reader = PyPDF2.PdfReader(io.BytesIO(file_content))
+        text = ""
+        for page in pdf_reader.pages:
+            page_text = page.extract_text()
+            if page_text:
+                text += page_text + "\n"
+        return text.strip()
+    except Exception as e:
+        print(f"Error extracting PDF text: {e}")
+        return ""
+
+
+def extract_text_from_file(file_content: bytes, filename: str) -> str:
+    """Extract text from uploaded file based on extension."""
+    filename_lower = filename.lower()
+    
+    if filename_lower.endswith('.pdf'):
+        return extract_text_from_pdf(file_content)
+    elif filename_lower.endswith(('.txt', '.text', '.md')):
+        try:
+            return file_content.decode('utf-8')
+        except UnicodeDecodeError:
+            return file_content.decode('latin-1')
+    else:
+        # Try to decode as text
+        try:
+            return file_content.decode('utf-8')
+        except:
+            return ""
+
+
+def create_vectorstore_from_text(text: str) -> FAISS:
+    """Create a FAISS vectorstore from text content."""
+    # Split text into chunks
+    text_splitter = RecursiveCharacterTextSplitter(
+        chunk_size=500,
+        chunk_overlap=50,
+        length_function=len,
+    )
+    
+    chunks = text_splitter.split_text(text)
+    
+    # Create documents
+    documents = [
+        Document(page_content=chunk, metadata={"source": "uploaded_document", "chunk_id": i})
+        for i, chunk in enumerate(chunks)
+    ]
+    
+    if not documents:
+        return None
+    
+    # Create vectorstore
+    vectorstore = FAISS.from_documents(documents, embedding_model)
+    return vectorstore
+
+
+def get_answer_from_document(query: str, vectorstore: FAISS) -> dict:
+    """Get answer from uploaded document vectorstore."""
+    
+    # First, check if it's a greeting
+    greeting_type = is_greeting(query)
+    if greeting_type:
+        return get_greeting_response(greeting_type)
+    
+    # Check if it's gibberish
+    if is_gibberish(query):
+        return {
+            "answer": "I'm sorry, I didn't quite understand that. Could you please rephrase your question? 😊",
+            "sources": [],
+            "score": 0.0
+        }
+    
+    # Search in the uploaded document vectorstore
+    results = vectorstore.similarity_search_with_score(query, k=5)
+    
+    # Check if results are good enough
+    if not results or results[0][1] > 1.2:
+        return {
+            "answer": "I couldn't find relevant information in the uploaded document for your question. Try rephrasing or ask something else about the document content.",
+            "sources": [],
+            "score": float(results[0][1]) if results else 0
+        }
+    
+    # Get the best matching chunks
+    relevant_chunks = []
+    for doc, score in results:
+        if score < 1.2:
+            relevant_chunks.append(doc.page_content)
+    
+    # Format the answer properly
+    if len(relevant_chunks) == 0:
+        return {
+            "answer": "I couldn't find a clear answer in the document. Please try rephrasing your question.",
+            "sources": [],
+            "score": float(results[0][1])
+        }
+    
+    # Clean and format the chunks into a coherent answer
+    formatted_answer = format_document_answer(query, relevant_chunks)
+    
+    return {
+        "answer": formatted_answer,
+        "sources": [doc.page_content for doc, s in results[:3]],
+        "score": float(results[0][1])
+    }
+
+
+def format_document_answer(query: str, chunks: list) -> str:
+    """Format document chunks into a readable answer."""
+    
+    # Clean up the chunks
+    cleaned_chunks = []
+    for chunk in chunks:
+        # Clean up whitespace and newlines
+        cleaned = ' '.join(chunk.split())
+        # Remove very short chunks
+        if len(cleaned) > 20:
+            cleaned_chunks.append(cleaned)
+    
+    if not cleaned_chunks:
+        return "I found some information but it wasn't substantial enough to provide a clear answer."
+    
+    # Combine chunks intelligently
+    combined_text = ""
+    seen_sentences = set()
+    
+    for chunk in cleaned_chunks[:3]:  # Use top 3 chunks
+        # Split into sentences
+        sentences = re.split(r'(?<=[.!?])\s+', chunk)
+        for sentence in sentences:
+            sentence = sentence.strip()
+            # Avoid duplicate sentences
+            sentence_key = sentence.lower()[:50]
+            if sentence_key not in seen_sentences and len(sentence) > 10:
+                seen_sentences.add(sentence_key)
+                combined_text += sentence + " "
+    
+    # Format as paragraphs
+    combined_text = combined_text.strip()
+    
+    # If the text is long, try to break into paragraphs
+    if len(combined_text) > 400:
+        # Split into roughly equal paragraphs at sentence boundaries
+        sentences = re.split(r'(?<=[.!?])\s+', combined_text)
+        paragraphs = []
+        current_para = ""
+        
+        for sentence in sentences:
+            current_para += sentence + " "
+            if len(current_para) > 200:
+                paragraphs.append(current_para.strip())
+                current_para = ""
+        
+        if current_para.strip():
+            paragraphs.append(current_para.strip())
+        
+        combined_text = "\n\n".join(paragraphs)
+    
+    # Add a helpful intro
+    intro = "📄 Based on the document:\n\n"
+    
+    return intro + combined_text
